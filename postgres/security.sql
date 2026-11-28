@@ -1,0 +1,16 @@
+BEGIN;
+SET password_encryption='scram-sha-256';
+CREATE ROLE testuser LOGIN PASSWORD :'test_password';
+CREATE ROLE student_readonly;
+CREATE ROLE teacher_full;
+CREATE ROLE employee;
+CREATE TABLE courses(id int PRIMARY KEY, title text NOT NULL);
+INSERT INTO courses VALUES (1,'Управление данными');
+GRANT SELECT ON courses TO student_readonly;
+GRANT ALL PRIVILEGES ON courses TO teacher_full;
+CREATE TABLE salaries(username name PRIMARY KEY, amount numeric(12,2) NOT NULL);
+INSERT INTO salaries VALUES ('employee',68000),('other_employee',74000);
+ALTER TABLE salaries ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_salary ON salaries FOR SELECT TO employee USING (username=current_user);
+GRANT SELECT ON salaries TO employee;
+COMMIT;
